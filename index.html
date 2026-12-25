@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="머릿속 지도"><meta name="theme-color" content="#a9dbe0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b2a35" media="(prefers-color-scheme:dark)">
+<title>내 머릿속 지도</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#a9dbe0,#0b2a35);--deep:light-dark(#8dcbd3,#113a47);--land:light-dark(#fbedbd,#4b4a30);--shore:light-dark(#d9efe6,#1b4d57);--paper:light-dark(#fffdf5,#143541);--ink:light-dark(#10343c,#eef6ef);--soft:light-dark(#35575e,#b4ced1);--pin:light-dark(#c5331d,#ff8a70);--onpin:light-dark(#fff,#2a0d06);--line:light-dark(#6fa9b1,#3b6c78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
+h1,h2,h3{font-family:Hahmlet,"Nanum Myeongjo","Noto Serif CJK KR",serif;font-weight:600;line-height:1.2;margin:0}p{margin:0}
+button,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--ink);background:none;border-radius:10px;padding:8px 16px;cursor:pointer}
+button.main{background:var(--pin);border-color:var(--pin);color:var(--onpin);font-weight:600}button.plain{border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+textarea,input{width:100%;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:16px}textarea{resize:vertical;display:block}
+::placeholder{color:var(--soft);opacity:1}:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.soft{color:var(--soft);font-size:14px}.t{white-space:pre-wrap}[hidden]{display:none!important}
+main{flex:1;overflow-y:auto;overflow-x:clip}section{max-width:760px;margin:auto;padding:24px 18px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="main">
+<style>
+#write h1{font-size:34px;margin-bottom:16px}
+#thought{min-height:150px;font-size:19px;line-height:1.5;border:0;border-radius:14px;padding:18px}
+#acts{margin-top:12px}#acts button{flex:1 1 40%}#acts .plain{flex:1 1 100%}
+#open{margin-top:28px}#open h2{font-size:22px}
+.item{background:var(--paper);border-radius:12px;padding:14px 16px;margin-top:10px}.item .row{margin-top:10px}
+</style>
+<section id="write">
+<h1>지금 무슨 생각이 드나요?</h1>
+<label for="thought" hidden>생각</label>
+<textarea id="thought" placeholder="다듬지 않아도 됩니다. 떠오른 그대로 적는 칸입니다."></textarea>
+<div class="row" id="acts"><button class="main" data-new="keep">유지하기</button><button data-new="drop">버리기</button><button class="plain" data-new="open">나중에 정하기</button></div>
+<div id="open"></div>
+</section>
+<style>
+#map{position:relative}#map h1{font-size:30px}#map>.soft{margin-top:4px}
+#isles{display:grid;gap:52px;padding:44px 14px 24px}
+.isle{background:var(--land);padding:34px 30px 30px;width:88%;box-shadow:0 0 0 9px var(--shore),0 0 0 22px var(--deep);border-radius:46% 54% 40% 60%/64px 48px 70px 52px}
+.isle:nth-child(even){justify-self:end;border-radius:58% 42% 55% 45%/50px 72px 46px 66px}
+.isle h2{font-size:23px;margin-bottom:8px}
+.spot{display:grid;grid-template-columns:18px 1fr;gap:10px;width:100%;text-align:start;border:0;border-radius:8px;padding:9px 4px;align-items:start}
+.spot svg{width:18px;height:22px;margin-top:2px;fill:var(--pin)}.spot small{display:block;color:var(--soft);font-size:14px}
+.none{background:var(--land);padding:46px 34px;margin:44px 20px;text-align:center;box-shadow:0 0 0 9px var(--shore),0 0 0 22px var(--deep);border-radius:46% 54% 40% 60%/64px 48px 70px 52px}
+.none h2{font-size:22px;margin-bottom:8px}
+</style>
+<section id="map" hidden><h1>내 머릿속 지도</h1><p class="soft" id="mapsum"></p><div id="isles"></div></section>
+<style>
+#log h1{font-size:30px;margin-bottom:14px}#filters{margin:10px 0 6px}#filters button[aria-pressed=true]{background:var(--ink);color:var(--sea);font-weight:600}
+.day{font-size:18px;margin-top:22px}
+.rec{display:block;width:100%;text-align:start;background:var(--paper);border:0;border-radius:12px;padding:14px 16px;margin-top:8px}
+.rec b{color:var(--pin)}.rec.drop b{color:var(--soft)}.rec .why{display:block;margin-top:4px}
+</style>
+<section id="log" hidden><h1>판단 기록</h1><input id="find" type="search" placeholder="생각이나 이유에서 찾기" aria-label="찾기">
+<div class="row" id="filters"><button data-f="">전체</button><button data-f="keep">유지</button><button data-f="drop">버림</button></div><div id="recs"></div><h2 class="day">백업</h2><p class="soft">생각은 이 브라우저에만 저장됩니다. 기기를 바꾸거나 방문 기록을 지우기 전에 파일로 내려받아 두면 되살릴 수 있습니다.</p><div class="row" style="margin-top:10px"><button id="save">파일로 내려받기</button><button id="load">파일에서 불러오기</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
+</main>
+<style>
+#toast{background:var(--ink);color:var(--sea);padding:6px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}#toast button{flex:none;color:inherit;border:0;text-decoration:underline;font-weight:600}
+#state{background:var(--deep);padding:6px 18px;font-size:14px;text-align:center}
+nav{display:flex;background:var(--paper);padding-bottom:env(safe-area-inset-bottom,0)}nav button{flex:1;border:0;border-radius:0;min-height:56px;border-top:4px solid transparent}nav button[aria-current=page]{border-top-color:var(--pin);font-weight:600}
+dialog{border:0;padding:22px 18px 26px;background:var(--sea);color:var(--ink);width:100%;max-width:640px;max-height:92%;margin:auto auto 0;border-radius:20px 20px 0 0;overflow-y:auto}dialog::backdrop{background:#06212acc}
+@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+dialog h2{font-size:24px;margin-bottom:12px}dialog label{display:block;font-weight:600;margin:16px 0 6px}dialog .row{margin-top:10px}dialog>form>.row:last-child{margin-top:20px}
+#chips button{padding-block:4px}#chips button[aria-pressed=true]{background:var(--ink);color:var(--sea)}
+#past{list-style:none;padding:0;margin:8px 0 0}#past li{border-top:1.5px solid var(--line);padding:10px 0}
+</style>
+<div id="state" role="status" hidden></div>
+<div id="toast" role="status" hidden><span></span><button id="undo">되돌리기</button></div>
+<nav aria-label="화면"><button data-tab="write">적기</button><button data-tab="map">지도</button><button data-tab="log">기록</button></nav>
+
+<dialog id="decide" aria-labelledby="dh"><form><h2 id="dh"></h2><p class="item t" id="dtext"></p>
+<label for="why" id="whyl"></label><textarea id="why" rows="3" placeholder="한 줄이면 충분합니다. 비워 두어도 됩니다."></textarea>
+<div id="where"><label for="topic">어느 섬에 둘까요?</label><input id="topic" maxlength="30" placeholder="예: 진로, 연구, 관계" autocomplete="off"><div class="row" id="chips"></div></div>
+<div class="row"><button class="main" type="submit" id="dok"></button><button type="button" data-close>취소</button></div></form></dialog>
+
+<dialog id="detail" aria-labelledby="eh"><form><h2 id="eh">생각 자세히 보기</h2><textarea id="etext" rows="3" aria-label="생각 내용"></textarea>
+<div class="row"><button type="submit">내용 저장</button><button type="button" class="main" id="flip"></button><button type="button" id="redo"></button></div>
+<label>판단이 지나온 길</label><ol id="past"></ol>
+<div class="row"><button type="button" data-close>닫기</button><button type="button" class="plain" id="erase"></button></div></form></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='mind-map-outbox',UI='mind-map-ui',NAME={keep:'유지',drop:'버림'},LOOSE='이름 없는 섬';
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let out=read(KEY,{}),loaded=true,last=null,toastT,filter='';
+let ui={tab:'write',draft:'',sheet:null};
+const saveUi=()=>{put(UI,ui)};
+// out: 모든 생각 {id: 생각}
+const all=()=>Object.entries(out).filter(e=>e[1]&&typeof e[1].text==='string').map(([id,x])=>({...x,id,log:Array.isArray(x.log)?x.log:[]}));
+const one=id=>all().find(x=>x.id===id);
+const when=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+const day=t=>new Date(t).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+
+function status(m){$('state').hidden=!m;$('state').textContent=m||''}
+function write(id,v){
+  out=read(KEY,out);
+  if(v)out[id]=v;else delete out[id];
+  status(put(KEY,out)?'':'이 브라우저에 저장하지 못했습니다. 비공개 모드이거나 저장 공간이 부족할 수 있습니다.');draw();
+}
+function strip(x){const{id,...v}=x;return v}
+
+function draw(){
+  const L=all().sort((a,b)=>b.created-a.created),open=L.filter(x=>x.status==='open'),keep=L.filter(x=>x.status==='keep');
+  $('open').innerHTML=open.length?`<h2>아직 정하지 않은 생각 ${open.length}개</h2>`+open.map(x=>`<div class="item"><p class="t">${esc(x.text)}</p><p class="soft">${day(x.created)} ${when(x.created)}</p><div class="row"><button data-go="keep" data-id="${esc(x.id)}">유지</button><button data-go="drop" data-id="${esc(x.id)}">버리기</button><button class="plain" data-see="${esc(x.id)}">고치기</button></div></div>`).join(''):'';
+  const by={};keep.forEach(x=>(by[x.topic||LOOSE]??=[]).push(x));
+  const names=Object.keys(by).sort((a,b)=>(a===LOOSE)-(b===LOOSE)||by[b].length-by[a].length);
+  $('mapsum').textContent=keep.length?`섬 ${names.length}개, 유지한 생각 ${keep.length}개`:'';
+  $('isles').innerHTML=names.length?names.map(n=>`<div class="isle"><h2>${esc(n)}</h2>${by[n].map(x=>{const w=x.log.at(-1)?.why;return`<button class="spot" data-see="${esc(x.id)}"><svg viewBox="0 0 18 22" aria-hidden="true"><path fill-rule="evenodd" d="M9 0a8 8 0 0 1 8 8c0 6-8 14-8 14S1 14 1 8a8 8 0 0 1 8-8Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg><span><span class="t">${esc(x.text)}</span>${w?`<small>${esc(w)}</small>`:''}</span></button>`}).join('')}</div>`).join(''):`<div class="none"><h2>${loaded?'아직 발견된 섬이 없습니다':'지도를 불러오는 중입니다'}</h2><p>생각을 적고 유지하기를 고르면 이곳에 자리가 생깁니다.</p></div>`;
+  drawLog(L);
+}
+function drawLog(L=all()){
+  const q=$('find').value.trim().toLowerCase();let d='';
+  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+  const R=L.flatMap(x=>x.log.map((g,i)=>({...g,x,again:i>0}))).filter(g=>(!filter||g.v===filter)&&(!q||(x=>x.includes(q))((g.x.text+' '+(g.why||'')+' '+(g.x.topic||'')).toLowerCase()))).sort((a,b)=>b.at-a.at);
+  $('recs').innerHTML=R.map(g=>{const k=day(g.at),h=k!==d?`<h2 class="day">${k}</h2>`:'';d=k;return h+`<button class="rec ${g.v==='drop'?'drop':''}" data-see="${esc(g.x.id)}"><b>${NAME[g.v]||''}</b> <span class="soft">${when(g.at)}${g.again?', 다시 판단함':''}</span><span class="why t">${esc(g.x.text)}</span>${g.why?`<span class="why soft">이유: ${esc(g.why)}</span>`:''}</button>`}).join('')||`<p style="margin-top:24px">${L.some(x=>x.log.length)?'조건에 맞는 기록이 없습니다.':'유지하거나 버린 판단이 이유와 함께 이곳에 쌓입니다.'}</p>`;
+}
+function tab(t){ui.tab=t;saveUi();for(const s of['write','map','log'])$(s).hidden=s!==t;document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('main').scrollTop=0}
+function toast(m,undo){last=undo;$('toast').firstElementChild.textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,7000)}
+
+// 판단 창: sheet={id|null, text, v, why, topic}
+function decide(s){
+  ui.sheet=s;saveUi();const k=s.v==='keep';
+  $('dh').textContent=k?'이 생각을 유지합니다':'이 생각을 버립니다';$('dtext').textContent=s.text;
+  $('whyl').textContent=k?'왜 유지하나요?':'왜 버리나요?';$('why').value=s.why||'';$('topic').value=s.topic||'';
+  $('where').hidden=!k;$('dok').textContent=k?'지도에 남기기':'버리고 기록하기';chips();
+  if(!$('decide').open)$('decide').showModal();$('why').focus();
+}
+function chips(){const T=[...new Set(all().filter(x=>x.status==='keep'&&x.topic).map(x=>x.topic))];$('chips').innerHTML=T.map(t=>`<button type="button" data-chip="${esc(t)}" aria-pressed="${t===$('topic').value.trim()}">${esc(t)}</button>`).join('')}
+$('decide').addEventListener('input',()=>{if(ui.sheet){ui.sheet.why=$('why').value;ui.sheet.topic=$('topic').value;saveUi();chips()}});
+$('decide').addEventListener('close',()=>{ui.sheet=null;saveUi()});
+$('decide').querySelector('form').addEventListener('submit',e=>{
+  e.preventDefault();const s=ui.sheet;if(!s)return;
+  const now=Date.now(),old=s.id&&one(s.id),id=s.id||fresh(),why=$('why').value.trim(),topic=$('topic').value.trim();
+  const base=old?strip(old):{text:s.text,created:now,log:[]};
+  const g={v:s.v,why,at:now};if(s.v==='keep')g.topic=topic;
+  write(id,{...base,status:s.v,topic:s.v==='keep'?topic:base.topic||'',updated:now,log:[...base.log,g]});
+  if(!s.id)clearDraft();
+  $('decide').close();toast(s.v==='keep'?'지도에 남겼습니다.':'버렸습니다. 이유는 기록에 남아 있습니다.',()=>{write(id,old?strip(old):null);if(!old&&!$('thought').value)setDraft(s.text)});
+});
+const fresh=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+const setDraft=t=>{$('thought').value=ui.draft=t;saveUi()},clearDraft=()=>setDraft('');
+$('thought').addEventListener('input',e=>{ui.draft=e.target.value;saveUi()});
+
+let cur=null,sure=false;
+function detail(id){
+  const x=one(id);if(!x)return;cur=id;sure=false;$('etext').value=x.text;const kept=x.status==='keep';
+  $('flip').textContent=kept?'이제 버리기':'유지하기';$('flip').dataset.v=kept?'drop':'keep';
+  $('redo').hidden=x.status==='drop';$('redo').textContent=kept?'이유나 섬 바꾸기':'버리기';$('redo').dataset.v=kept?'keep':'drop';
+  $('erase').textContent='완전히 지우기';
+  $('past').innerHTML=x.log.map(g=>`<li><b>${NAME[g.v]||''}</b>${g.topic?` (${esc(g.topic)})`:''} <span class="soft">${day(g.at)} ${when(g.at)}</span><br><span class="t">${g.why?esc(g.why):'이유를 적지 않음'}</span></li>`).join('')||'<li>아직 판단하지 않았습니다.</li>';
+  if(!$('detail').open)$('detail').showModal();
+}
+// 고친 내용이 있으면 먼저 저장
+function keepText(){const x=one(cur),t=$('etext').value.trim();if(x&&t&&t!==x.text)write(cur,{...strip(x),text:t,updated:Date.now()})}
+$('detail').querySelector('form').addEventListener('submit',e=>{e.preventDefault();const o=one(cur),id=cur;keepText();$('detail').close();if(o&&one(id).text!==o.text)toast('내용을 고쳤습니다.',()=>write(id,strip(o)))});
+for(const b of['flip','redo'])$(b).addEventListener('click',()=>{keepText();const x=one(cur);$('detail').close();if(x)decide({id:x.id,text:x.text,v:$(b).dataset.v,why:'',topic:x.topic||''})});
+$('erase').addEventListener('click',()=>{if(!sure){sure=true;$('erase').textContent='기록까지 사라집니다. 한 번 더 누르면 지웁니다';return}const o=one(cur),id=cur;$('detail').close();write(id,null);toast('완전히 지웠습니다.',()=>write(id,strip(o)))});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab)tab(d.tab);
+  else if(d.new){const t=$('thought').value.trim();if(!t){$('thought').focus();return}
+    if(d.new==='open'){const id=fresh(),n=Date.now();write(id,{text:t,created:n,updated:n,status:'open',topic:'',log:[]});clearDraft();toast('아래에 보관했습니다.',()=>{write(id,null);if(!$('thought').value)setDraft(t)})}
+    else decide({id:null,text:t,v:d.new,why:'',topic:''})}
+  else if(d.go){const x=one(d.id);if(x)decide({id:x.id,text:x.text,v:d.go,why:'',topic:''})}
+  else if(d.see)detail(d.see);
+  else if('f'in d){filter=d.f;drawLog()}
+  else if('chip'in d){$('topic').value=d.chip;if(ui.sheet)ui.sheet.topic=d.chip;saveUi();chips()}
+  else if('close'in d)b.closest('dialog').close();
+});
+$('undo').addEventListener('click',()=>{$('toast').hidden=true;last?.();last=null});
+$('find').addEventListener('input',()=>drawLog());
+addEventListener('storage',e=>{if(e.key===KEY){out=read(KEY,{});draw()}});
+
+function start(s){
+  ui={...ui,...read(UI,{}),...(s?.ui||{})};$('thought').value=ui.draft||'';draw();tab(ui.tab);if(ui.sheet)decide(ui.sheet);
+}
+$('save').addEventListener('click',()=>{
+  const n=new Date(),d=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'mind-map',thoughts:out},null,1)],{type:'application/json'}));
+  a.download=`머릿속지도-${d}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+});
+$('load').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const T=JSON.parse(await f.text()).thoughts,before=out,next={...out};let n=0;
+    for(const[id,x]of Object.entries(T))if(x&&typeof x.text==='string'&&Array.isArray(x.log)&&!((next[id]?.updated||0)>=(x.updated||1))){next[id]=x;n++}
+    out=next;status(put(KEY,out)?'':'저장 공간이 부족해 불러온 내용을 저장하지 못했습니다.');draw();
+    toast(n?`생각 ${n}개를 불러왔습니다.`:'새로 불러올 생각이 없습니다.',()=>{out=before;put(KEY,out);draw()});
+  }catch{status('백업 파일을 읽지 못했습니다.')}
+});
+start();
+navigator.storage?.persist?.();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
